@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>8 Times Table Quiz</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin-top: 60px;
+        }
+
+        input {
+            font-size: 20px;
+            padding: 5px;
+            width: 100px;
+            text-align: center;
+        }
+
+        button {
+            font-size: 18px;
+            padding: 6px 12px;
+            margin-left: 10px;
+        }
+
+        #feedback {
+            margin-top: 20px;
+            font-size: 20px;
+            height: 24px;
+        }
+
+        #progress {
+            margin-top: 10px;
+            color: gray;
+        }
+    </style>
+</head>
+<body>
+
+<h1>8 Times Table Quiz</h1>
+
+<div id="question"></div>
+
+<input id="answerInput" type="number" />
+<button onclick="submitAnswer()">Submit</button>
+
+<div id="feedback"></div>
+<div id="progress"></div>
+
+<script>
+    const MULTIPLIER = 8;
+
+    // Create list of X values from 1 to 16
+    let remainingQuestions = [];
+    for (let i = 1 ; i <= 16; i++) {
+        remainingQuestions.push(i);
+    }
+
+    let currentX = null;
+    let totalQuestions = remainingQuestions.length;
+
+    function getRandomQuestion() {
+        if (remainingQuestions.length === 0) {
+            endQuiz();
+            return;
+        }
+
+        const randomIndex = Math.floor(Math.random() * remainingQuestions.length);
+        currentX = remainingQuestions[randomIndex];
+
+        document.getElementById("question").textContent =
+            `What is ${MULTIPLIER} x ${currentX}?`;
+
+        document.getElementById("answerInput").value = "";
+        document.getElementById("answerInput").focus();
+
+        updateProgress();
+    }
+
+    function submitAnswer() {
+        if (currentX === null) return;
+
+        const input = document.getElementById("answerInput");
+        const userAnswer = Number(input.value);
+        const correctAnswer = MULTIPLIER * currentX;
+
+        if (userAnswer === correctAnswer) {
+            document.getElementById("feedback").textContent = "✅ Correct!";
+
+            // Remove this question from remaining list
+            remainingQuestions = remainingQuestions.filter(x => x !== currentX);
+
+            setTimeout(getRandomQuestion, 600);
+        } else {
+            document.getElementById("feedback").textContent =
+                `❌ Try again`;
+        }
+    }
+
+    function updateProgress() {
+        const answered = totalQuestions - remainingQuestions.length;
+        document.getElementById("progress").textContent =
+            `Progress: ${answered} / ${totalQuestions}`;
+    }
+
+    function endQuiz() {
+        document.getElementById("question").textContent =
+            "🎉 You completed all 8 times table questions!";
+        document.getElementById("feedback").textContent = "";
+        document.getElementById("progress").textContent = "";
+        document.getElementById("answerInput").style.display = "none";
+    }
+
+    // Allow Enter key submission
+    document.getElementById("answerInput").addEventListener("keypress", function(e) {
+        if (e.key === "Enter") {
+            submitAnswer();
+        }
+    });
+
+    // Start quiz
+    getRandomQuestion();
+</script>
+
+</body>
+</html>
